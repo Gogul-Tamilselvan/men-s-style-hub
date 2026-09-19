@@ -122,9 +122,15 @@ function Storefront() {
           <a href="#top" className="font-display text-2xl font-semibold uppercase tracking-[0.16em] md:text-3xl">Aangan</a>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
             {["New arrivals", "Kurtas", "Festive", "Wedding", "Jackets"].map((item) => (
-              <a key={item} href="#collection" className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] hover:text-muted-foreground">
-                {item}{item === "Kurtas" && <ChevronDown className="size-3" />}
-              </a>
+              collectionSlugs[item] ? (
+                <Link key={item} to="/collections/$slug" params={{ slug: collectionSlugs[item] }} className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] hover:text-muted-foreground">
+                  {item}
+                </Link>
+              ) : (
+                <a key={item} href="#collection" className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] hover:text-muted-foreground">
+                  {item}{item === "Kurtas" && <ChevronDown className="size-3" />}
+                </a>
+              )
             ))}
           </nav>
           <div className="flex items-center gap-1">
@@ -165,6 +171,13 @@ function Storefront() {
         {menuOpen && (
           <nav className="border-t border-border bg-background px-5 py-5 md:hidden" aria-label="Mobile navigation">
             {["New arrivals", "Kurtas", "Festive", "Wedding", "Nehru jackets"].map((item) => <a key={item} href="#collection" onClick={() => setMenuOpen(false)} className="block border-b border-border py-3 text-sm uppercase tracking-[0.1em]">{item}</a>)}
+            <div className="grid grid-cols-2 gap-2 border-b border-border py-4">
+              {Object.entries(collectionSlugs).map(([name, slug]) => (
+                <Link key={slug} to="/collections/$slug" params={{ slug }} onClick={() => setMenuOpen(false)} className="border border-border px-3 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.1em]">
+                  {name}
+                </Link>
+              ))}
+            </div>
             <button type="button" onClick={() => { setMenuOpen(false); openPanel("wishlist"); }} className="block w-full border-b border-border py-3 text-left text-sm uppercase tracking-[0.1em]">
               Wishlist ({wishlist.length})
             </button>

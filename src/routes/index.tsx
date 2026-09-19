@@ -15,12 +15,20 @@ import { useMemo, useState } from "react";
 import heroImage from "@/assets/menswear-hero.jpg";
 import blackSherwani from "@/assets/product-black-sherwani.jpg";
 import blueKurta from "@/assets/product-blue-kurta.jpg";
+import charcoalCoord from "@/assets/product-charcoal-coord.jpg";
+import creamVeshti from "@/assets/product-cream-veshti.jpg";
 import greenKurta from "@/assets/product-green-kurta.jpg";
 import ivoryKurta from "@/assets/product-ivory-kurta.jpg";
+import linenSummer from "@/assets/product-linen-summer.jpg";
 import mustardKurta from "@/assets/product-mustard-kurta.jpg";
 import navyBandhgala from "@/assets/product-navy-bandhgala.jpg";
+import navyTrack from "@/assets/product-navy-track.jpg";
+import oliveOvershirt from "@/assets/product-olive-overshirt.jpg";
 import roseKurta from "@/assets/product-rose-kurta.jpg";
 import rustJacket from "@/assets/product-rust-jacket.jpg";
+import sagePolo from "@/assets/product-sage-polo.jpg";
+import tanJacket from "@/assets/product-tan-jacket.jpg";
+import woolCoat from "@/assets/product-wool-coat.jpg";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -63,16 +71,27 @@ const products: Product[] = [
   { id: 6, name: "Gulabi Linen Set", detail: "Washed linen blend", price: "₹4,490", image: roseKurta, label: "New" },
   { id: 7, name: "Siyah Sherwani", detail: "Zari embroidered velvet", price: "₹16,990", image: blackSherwani, label: "Wedding Edit" },
   { id: 8, name: "Aasmaan Kurta", detail: "Textured cotton", price: "₹3,490", image: blueKurta },
+  { id: 9, name: "Zaitoon Overshirt", detail: "Street utility cotton", price: "₹3,290", image: oliveOvershirt, label: "New" },
+  { id: 10, name: "Raat Co-ord Set", detail: "Boxy shirt & wide trouser", price: "₹4,790", image: charcoalCoord },
+  { id: 11, name: "Neel Track Set", detail: "Performance knit", price: "₹3,990", oldPrice: "₹4,990", image: navyTrack, label: "Sport" },
+  { id: 12, name: "Pudina Polo Set", detail: "Active polo & shorts", price: "₹2,790", image: sagePolo },
+  { id: 13, name: "Kanchi Veshti Set", detail: "Pure silk with gold border", price: "₹5,990", image: creamVeshti, label: "Traditional" },
+  { id: 14, name: "Sunehra Trucker Jacket", detail: "Suede finish", price: "₹6,490", image: tanJacket, label: "New" },
+  { id: 15, name: "Shawl Wool Overcoat", detail: "Winter melton wool", price: "₹9,490", oldPrice: "₹11,990", image: woolCoat },
+  { id: 16, name: "Safed Linen Set", detail: "Summer linen shirt & trouser", price: "₹4,290", image: linenSummer, label: "Summer" },
 ];
 
 const categories = [
   { name: "Kurtas", image: mustardKurta },
   { name: "Kurta sets", image: greenKurta },
   { name: "Nehru jackets", image: rustJacket },
-  { name: "Bandhgalas", image: navyBandhgala },
   { name: "Sherwanis", image: blackSherwani },
-  { name: "Pastels", image: roseKurta },
-  { name: "Daywear", image: blueKurta },
+  { name: "Veshti", image: creamVeshti },
+  { name: "Streetwear", image: oliveOvershirt },
+  { name: "Sportswear", image: navyTrack },
+  { name: "Jackets", image: tanJacket },
+  { name: "Winter wear", image: woolCoat },
+  { name: "Summer wear", image: linenSummer },
 ];
 
 function ProductCard({ product, loved, onLove, onAdd }: { product: Product; loved: boolean; onLove: () => void; onAdd: () => void }) {
@@ -267,6 +286,18 @@ function Index() {
       <section className="mx-auto max-w-[1440px] px-4 py-14 md:px-8 md:py-20">
         <SectionHeader eyebrow="Loved most" title="Bestsellers" />
         <ProductGrid items={products.slice(4, 8)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
+        <SectionHeader eyebrow="Off-duty" title="Street & sport" />
+        <ProductGrid items={products.slice(8, 12)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+      </section>
+
+      <section className="border-y border-border bg-secondary px-4 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" />
+          <ProductGrid items={products.slice(12, 16)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+        </div>
       </section>
 
       <section className="bg-primary py-14 text-primary-foreground md:py-18">

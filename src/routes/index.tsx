@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   ChevronDown,
@@ -30,13 +30,11 @@ import { Toaster } from "@/components/ui/sonner";
 import {
   blackSherwani,
   categories,
-  formatINR,
   greenKurta,
   mustardKurta,
   navyBandhgala,
   products,
   sizes,
-  type Product,
 } from "@/data/products";
 
 export const Route = createFileRoute("/")({
@@ -205,14 +203,26 @@ function Storefront() {
           <h2 className="mt-2 font-display text-3xl md:text-4xl">Made for every gathering</h2>
         </div>
         <div className="scrollbar-hide flex gap-4 overflow-x-auto pb-3 md:justify-between md:gap-6">
-          {categories.map((category) => (
-            <Button key={category.name} variant="ghost" onClick={() => setActiveCategory(category.name)} className="h-auto min-w-24 flex-col gap-3 rounded-none p-0 hover:bg-transparent">
-              <span className={`block size-24 overflow-hidden rounded-full border-2 p-1 transition-colors md:size-32 ${activeCategory === category.name ? "border-foreground" : "border-transparent"}`}>
-                <img src={category.image} alt="" loading="lazy" width={800} height={1104} className="h-full w-full rounded-full object-cover object-top" />
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em]">{category.name}</span>
-            </Button>
-          ))}
+          {categories.map((category) => {
+            const slug = collectionSlugs[category.name];
+            const inner = (
+              <>
+                <span className={`block size-24 overflow-hidden rounded-full border-2 p-1 transition-colors md:size-32 ${activeCategory === category.name ? "border-foreground" : "border-transparent"}`}>
+                  <img src={category.image} alt="" loading="lazy" width={800} height={1104} className="h-full w-full rounded-full object-cover object-top" />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em]">{category.name}</span>
+              </>
+            );
+            return slug ? (
+              <Link key={category.name} to="/collections/$slug" params={{ slug }} className="flex h-auto min-w-24 flex-col items-center gap-3">
+                {inner}
+              </Link>
+            ) : (
+              <Button key={category.name} variant="ghost" onClick={() => setActiveCategory(category.name)} className="h-auto min-w-24 flex-col gap-3 rounded-none p-0 hover:bg-transparent">
+                {inner}
+              </Button>
+            );
+          })}
         </div>
       </section>
 
@@ -246,13 +256,13 @@ function Storefront() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
-        <SectionHeader eyebrow="Off-duty" title="Street & sport" />
+        <SectionHeader eyebrow="Off-duty" title="Street & sport" to="streetwear" />
         <ProductGrid items={products.slice(8, 12)} />
       </section>
 
       <section className="border-y border-border bg-secondary px-4 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-[1440px]">
-          <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" />
+          <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" to="jackets" />
           <ProductGrid items={products.slice(12, 16)} />
         </div>
       </section>

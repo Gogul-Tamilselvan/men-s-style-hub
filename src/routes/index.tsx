@@ -94,7 +94,7 @@ function ProductCard({ product }: { product: Product }) {
         <Button
           type="button"
           onClick={() => addToCart(product)}
-          className="absolute inset-x-3 bottom-3 h-10 translate-y-14 rounded-none bg-primary text-primary-foreground opacity-0 shadow-none transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+          className="absolute inset-x-3 bottom-3 h-10 rounded-none bg-primary text-primary-foreground shadow-none transition-all duration-300 md:translate-y-14 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
         >
           Add to bag
         </Button>
@@ -123,12 +123,12 @@ function ProductGrid({ items }: { items: Product[] }) {
 
 function SectionHeader({ eyebrow, title, link = "View all" }: { eyebrow?: string; title: string; link?: string }) {
   return (
-    <div className="mb-7 flex items-end justify-between border-b border-border pb-4 md:mb-9">
-      <div>
+    <div className="mb-7 flex items-end justify-between gap-4 border-b border-border pb-4 md:mb-9">
+      <div className="min-w-0">
         {eyebrow && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>}
-        <h2 className="font-display text-3xl font-medium md:text-4xl">{title}</h2>
+        <h2 className="font-display text-2xl font-medium sm:text-3xl md:text-4xl">{title}</h2>
       </div>
-      <Button variant="link" className="h-auto p-0 text-xs uppercase tracking-[0.12em]">{link} <ArrowRight /></Button>
+      <Button variant="link" className="h-auto shrink-0 p-0 text-xs uppercase tracking-[0.12em]">{link} <ArrowRight /></Button>
     </div>
   );
 }
@@ -213,6 +213,9 @@ function Storefront() {
         {menuOpen && (
           <nav className="border-t border-border bg-background px-5 py-5 md:hidden" aria-label="Mobile navigation">
             {["New arrivals", "Kurtas", "Festive", "Wedding", "Nehru jackets"].map((item) => <a key={item} href="#collection" onClick={() => setMenuOpen(false)} className="block border-b border-border py-3 text-sm uppercase tracking-[0.1em]">{item}</a>)}
+            <button type="button" onClick={() => { setMenuOpen(false); openPanel("wishlist"); }} className="block w-full border-b border-border py-3 text-left text-sm uppercase tracking-[0.1em]">
+              Wishlist ({wishlist.length})
+            </button>
             <button type="button" onClick={() => { setMenuOpen(false); openPanel(user ? "orders" : "auth"); }} className="block w-full py-3 text-left text-sm uppercase tracking-[0.1em]">
               {user ? "My orders" : "Log in / Sign up"}
             </button>
@@ -230,12 +233,12 @@ function Storefront() {
         )}
       </header>
 
-      <section id="top" className="relative h-[66vh] min-h-[500px] overflow-hidden bg-primary md:aspect-[1920/912] md:h-auto md:min-h-0 md:max-h-[85vh]">
-        <img src={heroImage} alt="Three men wearing ivory, maroon and charcoal kurta sets" width={1920} height={912} fetchPriority="high" className="h-full w-full object-cover object-center md:object-[center_30%]" />
+      <section id="top" className="relative h-[62vh] min-h-[440px] overflow-hidden bg-primary md:aspect-[1920/912] md:h-auto md:min-h-0 md:max-h-[85vh]">
+        <img src={heroImage} alt="Three men wearing ivory, maroon and charcoal kurta sets" width={1920} height={912} fetchPriority="high" className="h-full w-full object-cover object-[center_20%] md:object-[center_30%]" />
         <div className="absolute inset-0 bg-hero-shade" />
-        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1440px] px-5 pb-10 md:px-10 md:pb-14">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-inverse">The celebration edit · 2026</p>
-          <h1 className="max-w-3xl font-display text-5xl font-medium leading-[0.98] text-inverse md:text-7xl lg:text-8xl">Tradition,<br />cut for today.</h1>
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1440px] px-5 pb-8 md:px-10 md:pb-14">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-inverse md:text-xs">The celebration edit · 2026</p>
+          <h1 className="max-w-3xl font-display text-4xl font-medium leading-[0.98] text-inverse sm:text-5xl md:text-7xl lg:text-8xl">Tradition,<br />cut for today.</h1>
           <Button asChild className="mt-7 h-11 rounded-none bg-background px-6 text-foreground shadow-none hover:bg-secondary">
             <a href="#collection">Shop the collection <ArrowRight /></a>
           </Button>
@@ -275,9 +278,9 @@ function Storefront() {
       <section className="relative mx-auto min-h-[420px] max-w-[1440px] overflow-hidden bg-primary md:min-h-[520px]">
         <img src={blackSherwani} alt="Black embroidered sherwani from the wedding collection" loading="lazy" width={800} height={1104} className="absolute inset-0 h-full w-full object-cover object-[65%_24%] opacity-75 md:w-1/2 md:object-top" />
         <div className="absolute inset-0 bg-campaign-shade md:hidden" />
-        <div className="relative z-10 ml-auto flex min-h-[420px] w-full flex-col justify-end px-6 py-10 text-inverse md:min-h-[520px] md:w-1/2 md:justify-center md:px-14">
+        <div className="relative z-10 ml-auto flex min-h-[420px] w-full flex-col justify-end px-5 py-10 text-inverse md:min-h-[520px] md:w-1/2 md:justify-center md:px-14">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em]">The wedding house</p>
-          <h2 className="mt-3 font-display text-5xl font-medium md:text-6xl">For vows,<br />and every ritual.</h2>
+          <h2 className="mt-3 font-display text-4xl font-medium sm:text-5xl md:text-6xl">For vows,<br />and every ritual.</h2>
           <p className="mt-5 max-w-md text-sm leading-6 text-inverse-muted">Statement sherwanis and bandhgalas, considered down to the final stitch.</p>
           <Button className="mt-7 w-fit rounded-none bg-background text-foreground hover:bg-secondary" onClick={() => setPreview(products[6] ?? null)}>Explore occasionwear <ArrowRight /></Button>
         </div>
@@ -303,7 +306,7 @@ function Storefront() {
       <section className="bg-primary py-14 text-primary-foreground md:py-18">
         <div className="mx-auto max-w-[1200px] px-4 text-center md:px-8">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-inverse-muted">The right fit, every time</p>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl">Shop your size</h2>
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">Shop your size</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-2">
             {sizes.map((size) => (
               <Button key={size} asChild variant="outline" className="h-12 min-w-24 rounded-none border-inverse-muted bg-transparent text-primary-foreground shadow-none hover:bg-background hover:text-foreground">

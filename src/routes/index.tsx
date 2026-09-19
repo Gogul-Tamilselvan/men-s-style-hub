@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Heart,
   Menu,
+  Package,
   Search,
   ShoppingBag,
   Sparkles,
@@ -13,23 +14,29 @@ import {
 import { useMemo, useState } from "react";
 
 import heroImage from "@/assets/menswear-hero.jpg";
-import blackSherwani from "@/assets/product-black-sherwani.jpg";
-import blueKurta from "@/assets/product-blue-kurta.jpg";
-import charcoalCoord from "@/assets/product-charcoal-coord.jpg";
-import creamVeshti from "@/assets/product-cream-veshti.jpg";
-import greenKurta from "@/assets/product-green-kurta.jpg";
-import ivoryKurta from "@/assets/product-ivory-kurta.jpg";
-import linenSummer from "@/assets/product-linen-summer.jpg";
-import mustardKurta from "@/assets/product-mustard-kurta.jpg";
-import navyBandhgala from "@/assets/product-navy-bandhgala.jpg";
-import navyTrack from "@/assets/product-navy-track.jpg";
-import oliveOvershirt from "@/assets/product-olive-overshirt.jpg";
-import roseKurta from "@/assets/product-rose-kurta.jpg";
-import rustJacket from "@/assets/product-rust-jacket.jpg";
-import sagePolo from "@/assets/product-sage-polo.jpg";
-import tanJacket from "@/assets/product-tan-jacket.jpg";
-import woolCoat from "@/assets/product-wool-coat.jpg";
+import { ShopDialogs } from "@/components/shop/shop-dialogs";
+import { ShopProvider, useShop } from "@/components/shop/shop-provider";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Toaster } from "@/components/ui/sonner";
+import {
+  blackSherwani,
+  categories,
+  formatINR,
+  greenKurta,
+  mustardKurta,
+  navyBandhgala,
+  products,
+  sizes,
+  type Product,
+} from "@/data/products";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -52,60 +59,23 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Product = {
-  id: number;
-  name: string;
-  detail: string;
-  price: string;
-  oldPrice?: string;
-  image: string;
-  label?: string;
-};
+function ProductCard({ product }: { product: Product }) {
+  const { wishlist, toggleWishlist, addToCart, setPreview } = useShop();
+  const loved = wishlist.includes(product.id);
 
-const products: Product[] = [
-  { id: 1, name: "Safed Resham Kurta", detail: "Embroidered cotton silk", price: "₹4,990", oldPrice: "₹5,990", image: ivoryKurta, label: "Bestseller" },
-  { id: 2, name: "Vanraj Kurta Set", detail: "Handwoven silk blend", price: "₹5,490", image: greenKurta, label: "New" },
-  { id: 3, name: "Surkh Nehru Set", detail: "Textured cotton blend", price: "₹6,290", image: rustJacket },
-  { id: 4, name: "Neel Bandhgala", detail: "Embroidered suiting", price: "₹9,990", oldPrice: "₹12,990", image: navyBandhgala, label: "Limited" },
-  { id: 5, name: "Haldi Cotton Kurta", detail: "Airy handloom cotton", price: "₹2,990", image: mustardKurta },
-  { id: 6, name: "Gulabi Linen Set", detail: "Washed linen blend", price: "₹4,490", image: roseKurta, label: "New" },
-  { id: 7, name: "Siyah Sherwani", detail: "Zari embroidered velvet", price: "₹16,990", image: blackSherwani, label: "Wedding Edit" },
-  { id: 8, name: "Aasmaan Kurta", detail: "Textured cotton", price: "₹3,490", image: blueKurta },
-  { id: 9, name: "Zaitoon Overshirt", detail: "Street utility cotton", price: "₹3,290", image: oliveOvershirt, label: "New" },
-  { id: 10, name: "Raat Co-ord Set", detail: "Boxy shirt & wide trouser", price: "₹4,790", image: charcoalCoord },
-  { id: 11, name: "Neel Track Set", detail: "Performance knit", price: "₹3,990", oldPrice: "₹4,990", image: navyTrack, label: "Sport" },
-  { id: 12, name: "Pudina Polo Set", detail: "Active polo & shorts", price: "₹2,790", image: sagePolo },
-  { id: 13, name: "Kanchi Veshti Set", detail: "Pure silk with gold border", price: "₹5,990", image: creamVeshti, label: "Traditional" },
-  { id: 14, name: "Sunehra Trucker Jacket", detail: "Suede finish", price: "₹6,490", image: tanJacket, label: "New" },
-  { id: 15, name: "Shawl Wool Overcoat", detail: "Winter melton wool", price: "₹9,490", oldPrice: "₹11,990", image: woolCoat },
-  { id: 16, name: "Safed Linen Set", detail: "Summer linen shirt & trouser", price: "₹4,290", image: linenSummer, label: "Summer" },
-];
-
-const categories = [
-  { name: "Kurtas", image: mustardKurta },
-  { name: "Kurta sets", image: greenKurta },
-  { name: "Nehru jackets", image: rustJacket },
-  { name: "Sherwanis", image: blackSherwani },
-  { name: "Veshti", image: creamVeshti },
-  { name: "Streetwear", image: oliveOvershirt },
-  { name: "Sportswear", image: navyTrack },
-  { name: "Jackets", image: tanJacket },
-  { name: "Winter wear", image: woolCoat },
-  { name: "Summer wear", image: linenSummer },
-];
-
-function ProductCard({ product, loved, onLove, onAdd }: { product: Product; loved: boolean; onLove: () => void; onAdd: () => void }) {
   return (
     <article className="group min-w-0">
       <div className="relative aspect-[4/5.5] overflow-hidden bg-secondary">
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          width={800}
-          height={1104}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-        />
+        <button type="button" onClick={() => setPreview(product)} className="block h-full w-full" aria-label={`Preview ${product.name}`}>
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            width={800}
+            height={1104}
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+          />
+        </button>
         {product.label && (
           <span className="absolute left-2 top-2 bg-background/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">
             {product.label}
@@ -116,14 +86,14 @@ function ProductCard({ product, loved, onLove, onAdd }: { product: Product; love
           variant="ghost"
           size="icon"
           aria-label={loved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-          onClick={onLove}
+          onClick={() => toggleWishlist(product.id)}
           className="absolute right-2 top-2 rounded-full bg-background/90 hover:bg-background"
         >
           <Heart className={loved ? "fill-foreground" : ""} />
         </Button>
         <Button
           type="button"
-          onClick={onAdd}
+          onClick={() => addToCart(product)}
           className="absolute inset-x-3 bottom-3 h-10 translate-y-14 rounded-none bg-primary text-primary-foreground opacity-0 shadow-none transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
         >
           Add to bag
@@ -133,19 +103,19 @@ function ProductCard({ product, loved, onLove, onAdd }: { product: Product; love
         <h3 className="truncate font-medium text-foreground">{product.name}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{product.detail}</p>
         <div className="mt-2 flex items-baseline gap-2 text-sm">
-          <span className="font-semibold">{product.price}</span>
-          {product.oldPrice && <span className="text-muted-foreground line-through">{product.oldPrice}</span>}
+          <span className="font-semibold">{formatINR(product.price)}</span>
+          {product.oldPrice && <span className="text-muted-foreground line-through">{formatINR(product.oldPrice)}</span>}
         </div>
       </div>
     </article>
   );
 }
 
-function ProductGrid({ items, loved, onLove, onAdd }: { items: Product[]; loved: Set<number>; onLove: (id: number) => void; onAdd: () => void }) {
+function ProductGrid({ items }: { items: Product[] }) {
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-5 lg:gap-x-6">
       {items.map((product) => (
-        <ProductCard key={product.id} product={product} loved={loved.has(product.id)} onLove={() => onLove(product.id)} onAdd={onAdd} />
+        <ProductCard key={product.id} product={product} />
       ))}
     </div>
   );
@@ -164,11 +134,20 @@ function SectionHeader({ eyebrow, title, link = "View all" }: { eyebrow?: string
 }
 
 function Index() {
+  return (
+    <ShopProvider>
+      <Storefront />
+      <ShopDialogs />
+      <Toaster />
+    </ShopProvider>
+  );
+}
+
+function Storefront() {
+  const { cartCount, wishlist, user, openPanel, signOut, setPreview } = useShop();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [loved, setLoved] = useState<Set<number>>(new Set());
-  const [bagCount, setBagCount] = useState(0);
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredProducts = useMemo(() => {
@@ -176,15 +155,6 @@ function Index() {
     if (!normalized) return products;
     return products.filter((item) => `${item.name} ${item.detail}`.toLowerCase().includes(normalized));
   }, [query]);
-
-  const toggleLove = (id: number) => {
-    setLoved((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -207,17 +177,45 @@ function Index() {
           </nav>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)}><Search /></Button>
-            <Button variant="ghost" size="icon" aria-label="Account" className="hidden sm:inline-flex"><UserRound /></Button>
-            <Button variant="ghost" size="icon" aria-label={`Wishlist with ${loved.size} items`} className="hidden sm:inline-flex"><Heart className={loved.size ? "fill-foreground" : ""} /></Button>
-            <Button variant="ghost" size="icon" aria-label={`Shopping bag with ${bagCount} items`} className="relative">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Account" className="hidden sm:inline-flex"><UserRound /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel>{user ? user.name : "Guest"}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {user ? (
+                  <>
+                    <DropdownMenuItem onSelect={() => openPanel("orders")}><Package className="mr-2 size-4" /> My orders</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => openPanel("wishlist")}><Heart className="mr-2 size-4" /> Wishlist</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={signOut}>Sign out</DropdownMenuItem>
+                  </>
+                ) : (
+                  <>
+                    <DropdownMenuItem onSelect={() => openPanel("auth")}>Log in</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => openPanel("auth")}>Create account</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => openPanel("orders")}><Package className="mr-2 size-4" /> My orders</DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button variant="ghost" size="icon" aria-label={`Wishlist with ${wishlist.length} items`} className="hidden sm:inline-flex" onClick={() => openPanel("wishlist")}>
+              <Heart className={wishlist.length ? "fill-foreground" : ""} />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label={`Shopping bag with ${cartCount} items`} className="relative" onClick={() => openPanel("cart")}>
               <ShoppingBag />
-              {bagCount > 0 && <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">{bagCount}</span>}
+              {cartCount > 0 && <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">{cartCount}</span>}
             </Button>
           </div>
         </div>
         {menuOpen && (
           <nav className="border-t border-border bg-background px-5 py-5 md:hidden" aria-label="Mobile navigation">
             {["New arrivals", "Kurtas", "Festive", "Wedding", "Nehru jackets"].map((item) => <a key={item} href="#collection" onClick={() => setMenuOpen(false)} className="block border-b border-border py-3 text-sm uppercase tracking-[0.1em]">{item}</a>)}
+            <button type="button" onClick={() => { setMenuOpen(false); openPanel(user ? "orders" : "auth"); }} className="block w-full py-3 text-left text-sm uppercase tracking-[0.1em]">
+              {user ? "My orders" : "Log in / Sign up"}
+            </button>
           </nav>
         )}
         {searchOpen && (
@@ -238,7 +236,9 @@ function Index() {
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1440px] px-5 pb-10 md:px-10 md:pb-14">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-inverse">The celebration edit · 2026</p>
           <h1 className="max-w-3xl font-display text-5xl font-medium leading-[0.98] text-inverse md:text-7xl lg:text-8xl">Tradition,<br />cut for today.</h1>
-          <Button className="mt-7 h-11 rounded-none bg-background px-6 text-foreground shadow-none hover:bg-secondary">Shop the collection <ArrowRight /></Button>
+          <Button asChild className="mt-7 h-11 rounded-none bg-background px-6 text-foreground shadow-none hover:bg-secondary">
+            <a href="#collection">Shop the collection <ArrowRight /></a>
+          </Button>
         </div>
       </section>
 
@@ -269,7 +269,7 @@ function Index() {
 
       <section id="collection" className="mx-auto max-w-[1440px] px-4 py-14 md:px-8 md:py-20">
         <SectionHeader eyebrow="Fresh from the atelier" title={query ? `Search results (${filteredProducts.length})` : "New arrivals"} />
-        {filteredProducts.length ? <ProductGrid items={filteredProducts.slice(0, 4)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} /> : <p className="py-20 text-center text-muted-foreground">No pieces match your search.</p>}
+        {filteredProducts.length ? <ProductGrid items={query ? filteredProducts : filteredProducts.slice(0, 4)} /> : <p className="py-20 text-center text-muted-foreground">No pieces match your search.</p>}
       </section>
 
       <section className="relative mx-auto min-h-[420px] max-w-[1440px] overflow-hidden bg-primary md:min-h-[520px]">
@@ -279,24 +279,24 @@ function Index() {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em]">The wedding house</p>
           <h2 className="mt-3 font-display text-5xl font-medium md:text-6xl">For vows,<br />and every ritual.</h2>
           <p className="mt-5 max-w-md text-sm leading-6 text-inverse-muted">Statement sherwanis and bandhgalas, considered down to the final stitch.</p>
-          <Button className="mt-7 w-fit rounded-none bg-background text-foreground hover:bg-secondary">Explore occasionwear <ArrowRight /></Button>
+          <Button className="mt-7 w-fit rounded-none bg-background text-foreground hover:bg-secondary" onClick={() => setPreview(products[6] ?? null)}>Explore occasionwear <ArrowRight /></Button>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 py-14 md:px-8 md:py-20">
         <SectionHeader eyebrow="Loved most" title="Bestsellers" />
-        <ProductGrid items={products.slice(4, 8)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+        <ProductGrid items={products.slice(4, 8)} />
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
         <SectionHeader eyebrow="Off-duty" title="Street & sport" />
-        <ProductGrid items={products.slice(8, 12)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+        <ProductGrid items={products.slice(8, 12)} />
       </section>
 
       <section className="border-y border-border bg-secondary px-4 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-[1440px]">
           <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" />
-          <ProductGrid items={products.slice(12, 16)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+          <ProductGrid items={products.slice(12, 16)} />
         </div>
       </section>
 
@@ -305,8 +305,10 @@ function Index() {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-inverse-muted">The right fit, every time</p>
           <h2 className="mt-3 font-display text-4xl md:text-5xl">Shop your size</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-2">
-            {["XS · 36", "S · 38", "M · 40", "L · 42", "XL · 44", "XXL · 46"].map((size) => (
-              <Button key={size} variant="outline" className="h-12 min-w-24 rounded-none border-inverse-muted bg-transparent text-primary-foreground shadow-none hover:bg-background hover:text-foreground">{size}</Button>
+            {sizes.map((size) => (
+              <Button key={size} asChild variant="outline" className="h-12 min-w-24 rounded-none border-inverse-muted bg-transparent text-primary-foreground shadow-none hover:bg-background hover:text-foreground">
+                <a href="#collection">{size}</a>
+              </Button>
             ))}
           </div>
         </div>

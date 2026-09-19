@@ -279,7 +279,7 @@ function Storefront() {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em]">The wedding house</p>
           <h2 className="mt-3 font-display text-5xl font-medium md:text-6xl">For vows,<br />and every ritual.</h2>
           <p className="mt-5 max-w-md text-sm leading-6 text-inverse-muted">Statement sherwanis and bandhgalas, considered down to the final stitch.</p>
-          <Button className="mt-7 w-fit rounded-none bg-background text-foreground hover:bg-secondary" onClick={() => setPreview(products[6])}>Explore occasionwear <ArrowRight /></Button>
+          <Button className="mt-7 w-fit rounded-none bg-background text-foreground hover:bg-secondary" onClick={() => setPreview(products[6] ?? null)}>Explore occasionwear <ArrowRight /></Button>
         </div>
       </section>
 

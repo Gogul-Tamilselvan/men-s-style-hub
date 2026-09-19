@@ -288,6 +288,18 @@ function Index() {
         <ProductGrid items={products.slice(4, 8)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
       </section>
 
+      <section className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
+        <SectionHeader eyebrow="Off-duty" title="Street & sport" />
+        <ProductGrid items={products.slice(8, 12)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+      </section>
+
+      <section className="border-y border-border bg-secondary px-4 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" />
+          <ProductGrid items={products.slice(12, 16)} loved={loved} onLove={toggleLove} onAdd={() => setBagCount((count) => count + 1)} />
+        </div>
+      </section>
+
       <section className="bg-primary py-14 text-primary-foreground md:py-18">
         <div className="mx-auto max-w-[1200px] px-4 text-center md:px-8">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-inverse-muted">The right fit, every time</p>

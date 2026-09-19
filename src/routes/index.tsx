@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   ChevronDown,
@@ -14,6 +14,7 @@ import {
 import { useMemo, useState } from "react";
 
 import heroImage from "@/assets/menswear-hero.jpg";
+import { ProductGrid } from "@/components/shop/product-card";
 import { ShopDialogs } from "@/components/shop/shop-dialogs";
 import { ShopProvider, useShop } from "@/components/shop/shop-provider";
 import { Button } from "@/components/ui/button";
@@ -29,13 +30,11 @@ import { Toaster } from "@/components/ui/sonner";
 import {
   blackSherwani,
   categories,
-  formatINR,
   greenKurta,
   mustardKurta,
   navyBandhgala,
   products,
   sizes,
-  type Product,
 } from "@/data/products";
 
 export const Route = createFileRoute("/")({
@@ -59,76 +58,29 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function ProductCard({ product }: { product: Product }) {
-  const { wishlist, toggleWishlist, addToCart, setPreview } = useShop();
-  const loved = wishlist.includes(product.id);
+const collectionSlugs: Record<string, string> = {
+  Streetwear: "streetwear",
+  Sportswear: "sportswear",
+  Veshti: "veshti",
+  Jackets: "jackets",
+  "Winter wear": "winter-wear",
+  "Summer wear": "summer-wear",
+};
 
-  return (
-    <article className="group min-w-0">
-      <div className="relative aspect-[4/5.5] overflow-hidden bg-secondary">
-        <button type="button" onClick={() => setPreview(product)} className="block h-full w-full" aria-label={`Preview ${product.name}`}>
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            width={800}
-            height={1104}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-          />
-        </button>
-        {product.label && (
-          <span className="absolute left-2 top-2 bg-background/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground">
-            {product.label}
-          </span>
-        )}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={loved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-          onClick={() => toggleWishlist(product.id)}
-          className="absolute right-2 top-2 rounded-full bg-background/90 hover:bg-background"
-        >
-          <Heart className={loved ? "fill-foreground" : ""} />
-        </Button>
-        <Button
-          type="button"
-          onClick={() => addToCart(product)}
-          className="absolute inset-x-3 bottom-3 h-10 rounded-none bg-primary text-primary-foreground shadow-none transition-all duration-300 md:translate-y-14 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
-        >
-          Add to bag
-        </Button>
-      </div>
-      <div className="pt-3">
-        <h3 className="truncate font-medium text-foreground">{product.name}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{product.detail}</p>
-        <div className="mt-2 flex items-baseline gap-2 text-sm">
-          <span className="font-semibold">{formatINR(product.price)}</span>
-          {product.oldPrice && <span className="text-muted-foreground line-through">{formatINR(product.oldPrice)}</span>}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function ProductGrid({ items }: { items: Product[] }) {
-  return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-5 lg:gap-x-6">
-      {items.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
-    </div>
-  );
-}
-
-function SectionHeader({ eyebrow, title, link = "View all" }: { eyebrow?: string; title: string; link?: string }) {
+function SectionHeader({ eyebrow, title, link = "View all", to }: { eyebrow?: string; title: string; link?: string; to?: string }) {
   return (
     <div className="mb-7 flex items-end justify-between gap-4 border-b border-border pb-4 md:mb-9">
       <div className="min-w-0">
         {eyebrow && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>}
         <h2 className="font-display text-2xl font-medium sm:text-3xl md:text-4xl">{title}</h2>
       </div>
-      <Button variant="link" className="h-auto shrink-0 p-0 text-xs uppercase tracking-[0.12em]">{link} <ArrowRight /></Button>
+      {to ? (
+        <Button asChild variant="link" className="h-auto shrink-0 p-0 text-xs uppercase tracking-[0.12em]">
+          <Link to="/collections/$slug" params={{ slug: to }}>{link} <ArrowRight /></Link>
+        </Button>
+      ) : (
+        <Button variant="link" className="h-auto shrink-0 p-0 text-xs uppercase tracking-[0.12em]">{link} <ArrowRight /></Button>
+      )}
     </div>
   );
 }
@@ -170,9 +122,15 @@ function Storefront() {
           <a href="#top" className="font-display text-2xl font-semibold uppercase tracking-[0.16em] md:text-3xl">Aangan</a>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
             {["New arrivals", "Kurtas", "Festive", "Wedding", "Jackets"].map((item) => (
-              <a key={item} href="#collection" className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] hover:text-muted-foreground">
-                {item}{item === "Kurtas" && <ChevronDown className="size-3" />}
-              </a>
+              collectionSlugs[item] ? (
+                <Link key={item} to="/collections/$slug" params={{ slug: collectionSlugs[item] }} className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] hover:text-muted-foreground">
+                  {item}
+                </Link>
+              ) : (
+                <a key={item} href="#collection" className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.1em] hover:text-muted-foreground">
+                  {item}{item === "Kurtas" && <ChevronDown className="size-3" />}
+                </a>
+              )
             ))}
           </nav>
           <div className="flex items-center gap-1">
@@ -213,6 +171,13 @@ function Storefront() {
         {menuOpen && (
           <nav className="border-t border-border bg-background px-5 py-5 md:hidden" aria-label="Mobile navigation">
             {["New arrivals", "Kurtas", "Festive", "Wedding", "Nehru jackets"].map((item) => <a key={item} href="#collection" onClick={() => setMenuOpen(false)} className="block border-b border-border py-3 text-sm uppercase tracking-[0.1em]">{item}</a>)}
+            <div className="grid grid-cols-2 gap-2 border-b border-border py-4">
+              {Object.entries(collectionSlugs).map(([name, slug]) => (
+                <Link key={slug} to="/collections/$slug" params={{ slug }} onClick={() => setMenuOpen(false)} className="border border-border px-3 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.1em]">
+                  {name}
+                </Link>
+              ))}
+            </div>
             <button type="button" onClick={() => { setMenuOpen(false); openPanel("wishlist"); }} className="block w-full border-b border-border py-3 text-left text-sm uppercase tracking-[0.1em]">
               Wishlist ({wishlist.length})
             </button>
@@ -251,14 +216,26 @@ function Storefront() {
           <h2 className="mt-2 font-display text-3xl md:text-4xl">Made for every gathering</h2>
         </div>
         <div className="scrollbar-hide flex gap-4 overflow-x-auto pb-3 md:justify-between md:gap-6">
-          {categories.map((category) => (
-            <Button key={category.name} variant="ghost" onClick={() => setActiveCategory(category.name)} className="h-auto min-w-24 flex-col gap-3 rounded-none p-0 hover:bg-transparent">
-              <span className={`block size-24 overflow-hidden rounded-full border-2 p-1 transition-colors md:size-32 ${activeCategory === category.name ? "border-foreground" : "border-transparent"}`}>
-                <img src={category.image} alt="" loading="lazy" width={800} height={1104} className="h-full w-full rounded-full object-cover object-top" />
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em]">{category.name}</span>
-            </Button>
-          ))}
+          {categories.map((category) => {
+            const slug = collectionSlugs[category.name];
+            const inner = (
+              <>
+                <span className={`block size-24 overflow-hidden rounded-full border-2 p-1 transition-colors md:size-32 ${activeCategory === category.name ? "border-foreground" : "border-transparent"}`}>
+                  <img src={category.image} alt="" loading="lazy" width={800} height={1104} className="h-full w-full rounded-full object-cover object-top" />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em]">{category.name}</span>
+              </>
+            );
+            return slug ? (
+              <Link key={category.name} to="/collections/$slug" params={{ slug }} className="flex h-auto min-w-24 flex-col items-center gap-3">
+                {inner}
+              </Link>
+            ) : (
+              <Button key={category.name} variant="ghost" onClick={() => setActiveCategory(category.name)} className="h-auto min-w-24 flex-col gap-3 rounded-none p-0 hover:bg-transparent">
+                {inner}
+              </Button>
+            );
+          })}
         </div>
       </section>
 
@@ -292,13 +269,13 @@ function Storefront() {
       </section>
 
       <section className="mx-auto max-w-[1440px] px-4 pb-14 md:px-8 md:pb-20">
-        <SectionHeader eyebrow="Off-duty" title="Street & sport" />
+        <SectionHeader eyebrow="Off-duty" title="Street & sport" to="streetwear" />
         <ProductGrid items={products.slice(8, 12)} />
       </section>
 
       <section className="border-y border-border bg-secondary px-4 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-[1440px]">
-          <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" />
+          <SectionHeader eyebrow="Tradition to season" title="Veshti, jackets & seasonal wear" to="jackets" />
           <ProductGrid items={products.slice(12, 16)} />
         </div>
       </section>

@@ -213,8 +213,8 @@ function Index() {
         )}
       </header>
 
-      <section id="top" className="relative h-[66vh] min-h-[500px] max-h-[760px] overflow-hidden bg-primary">
-        <img src={heroImage} alt="Three men wearing ivory, maroon and charcoal kurta sets" width={1920} height={912} fetchPriority="high" className="h-full w-full object-cover object-center" />
+      <section id="top" className="relative h-[66vh] min-h-[500px] overflow-hidden bg-primary md:aspect-[1920/912] md:h-auto md:min-h-0 md:max-h-[85vh]">
+        <img src={heroImage} alt="Three men wearing ivory, maroon and charcoal kurta sets" width={1920} height={912} fetchPriority="high" className="h-full w-full object-cover object-center md:object-[center_30%]" />
         <div className="absolute inset-0 bg-hero-shade" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1440px] px-5 pb-10 md:px-10 md:pb-14">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-inverse">The celebration edit · 2026</p>
